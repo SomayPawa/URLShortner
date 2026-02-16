@@ -5,20 +5,26 @@ import com.example.url.project.dto.UrlResponse;
 import com.example.url.project.model.Url;
 import com.example.url.project.repository.UrlRepository;
 import com.example.url.project.util.Base62Encoder;
+import org.apache.kafka.common.protocol.types.Field;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class UrlServiceImp implements UrlService {
     private static final String BASE_URL = "https://somay/";
+    private static final String PREFIX = "shortUrl:";
 
     private final UrlRepository urlRepository;
     private final Base62Encoder base62Encoder;
+    private final RedisTemplate<String,String> redisTemplate;
 
-    public UrlServiceImp(UrlRepository urlRepository, Base62Encoder base62Encoder) {
+    public UrlServiceImp(UrlRepository urlRepository, Base62Encoder base62Encoder, RedisTemplate<String, String> redisTemplate) {
         this.urlRepository = urlRepository;
         this.base62Encoder = base62Encoder;
+        this.redisTemplate = redisTemplate;
     }
 
 
@@ -47,8 +53,20 @@ public class UrlServiceImp implements UrlService {
 
     @Override
     public String getOriginalUrl(String shortCode) { //based on short code it will redirect to original url
-         Url url = urlRepository.findByShortCode(shortCode)
+
+        String cacheUrl = redisTemplate.opsForValue().get(PREFIX+shortCode);
+
+        if(cacheUrl != null){
+            System.out.println("Fetched From Redis");
+            return cacheUrl;
+        }
+
+        Url url = urlRepository.findByShortCode(shortCode)
                  .orElseThrow(()->new RuntimeException("Short URL not found"));
+
+        redisTemplate.opsForValue().set(PREFIX+shortCode,url.getOriginalUrl(),50, TimeUnit.MINUTES);
+
+        System.out.println("Fetched from DB and store in Redis");
 
         url.setClickCount(url.getClickCount()+1);
         urlRepository.save(url);
