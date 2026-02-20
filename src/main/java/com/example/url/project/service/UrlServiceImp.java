@@ -5,7 +5,6 @@ import com.example.url.project.dto.UrlResponse;
 import com.example.url.project.model.Url;
 import com.example.url.project.repository.UrlRepository;
 import com.example.url.project.util.Base62Encoder;
-import org.apache.kafka.common.protocol.types.Field;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 

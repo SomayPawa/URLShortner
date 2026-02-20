@@ -13,7 +13,7 @@ public class RedisConfig {
     public RedisTemplate<String,String> redisTemplate(RedisConnectionFactory redisConnectionFactory){
         RedisTemplate<String,String> template = new RedisTemplate<>();
         template.setConnectionFactory(redisConnectionFactory);
-        template.setKeySerializer(new StringRedisSerializer()); // ensure key store as a string
+        template.setKeySerializer(new StringRedisSerializer()); // ensure key should be string
         template.setValueSerializer(new StringRedisSerializer()); // ensure value store as a string
         return template;
     }
